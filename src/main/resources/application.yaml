@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: rentalsystem
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/rentalsystem}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_batch_fetch_size: 20
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+
+jwt:
+  secret: ${JWT_SECRET:your-very-long-secret-key-minimum-256-bits-for-hs256-algorithm}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}       # 24h
+  refresh-expiration-ms: ${JWT_REFRESH_MS:604800000} # 7 days
+
+aws:
+  access-key: ${AWS_ACCESS_KEY}
+  secret-key: ${AWS_SECRET_KEY}
+  region: ${AWS_REGION:ap-south-1}
+  s3:
+    bucket: ${AWS_S3_BUCKET:rentalsystem-assets}
+    base-url: ${AWS_S3_BASE_URL:https://rentalsystem-assets.s3.ap-south-1.amazonaws.com}
+  ses:
+    from-email: ${SES_FROM_EMAIL:noreply@rentalsystem.com}
+  sqs:
+    queue-url: ${SQS_QUEUE_URL}
+
+razorpay:
+  key-id: ${RAZORPAY_KEY_ID}
+  key-secret: ${RAZORPAY_KEY_SECRET}
+
+whatsapp:
+  api-url: ${WHATSAPP_API_URL:}
+  api-token: ${WHATSAPP_API_TOKEN:}
+
+push:
+  fcm:
+    server-key: ${FCM_SERVER_KEY:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.tsf.rentalsystem: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN

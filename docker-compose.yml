@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: rentalsystem-app
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=local
+      - DB_URL=jdbc:postgresql://postgres:5432/rentalsystem
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=postgres
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=local-dev-secret-key-minimum-256-bits-for-hs256-algorithm
+      - AWS_ACCESS_KEY=test
+      - AWS_SECRET_KEY=test
+      - AWS_REGION=ap-south-1
+      - AWS_S3_BUCKET=rentalsystem-dev
+      - AWS_S3_BASE_URL=http://localstack:4566/rentalsystem-dev
+      - SQS_QUEUE_URL=http://localstack:4566/000000000000/rentalsystem-dev
+      - RAZORPAY_KEY_ID=rzp_test_xxx
+      - RAZORPAY_KEY_SECRET=test_secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - rentalsystem-net
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: rentalsystem-postgres
+    environment:
+      POSTGRES_DB: rentalsystem
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rentalsystem-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: rentalsystem-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - rentalsystem-net
+
+  localstack:
+    image: localstack/localstack:latest
+    container_name: rentalsystem-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sqs,ses,sns
+      - DEFAULT_REGION=ap-south-1
+      - LOCALSTACK_HOSTNAME=localstack
+    volumes:
+      - localstack_data:/tmp/localstack
+    networks:
+      - rentalsystem-net
+
+volumes:
+  postgres_data:
+  redis_data:
+  localstack_data:
+
+networks:
+  rentalsystem-net:
+    driver: bridge

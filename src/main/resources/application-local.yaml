@@ -1,0 +1,40 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rentalsystem_dev
+    username: postgres
+    password: postgres
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+
+  flyway:
+    enabled: false
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+aws:
+  access-key: test-access-key
+  secret-key: test-secret-key
+  region: ap-south-1
+  s3:
+    bucket: rentalsystem-dev
+    base-url: http://localhost:4566/rentalsystem-dev
+  ses:
+    from-email: dev@localhost.com
+  sqs:
+    queue-url: http://localhost:4566/000000000000/rentalsystem-dev
+
+razorpay:
+  key-id: rzp_test_xxxxx
+  key-secret: test_secret_xxxxx
+
+logging:
+  level:
+    com.tsf.rentalsystem: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
